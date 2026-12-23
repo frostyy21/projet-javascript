@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panier · Atlas Horlogerie</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="panier">
+    <header id="entete"></header>
+    <main class="wrap">
+        <div class="section-head"><h2>Votre panier</h2></div>
+        <div id="panier-contenu"></div>
+    </main>
+    <footer><div class="wrap">Atlas Horlogerie · Projet e-commerce</div></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("panier");
+
+        function afficherPanier() {
+            const panier = getPanier();
+            const zone = document.getElementById("panier-contenu");
+
+            if (panier.length === 0) {
+                zone.innerHTML = `<div class="panel"><p>Votre panier est vide.</p><a href="catalogue.html" class="btn btn-primary" style="margin-top:1rem;">Parcourir le catalogue</a></div>`;
+                return;
+            }
+
+            const totaux = calculerTotaux();
+            const st = stocks();
+
+            zone.innerHTML = `
+                <div class="panier-grid">
+                    <div class="panel">
+                        <table>
+                            <thead>
+                                <tr><th>Montre</th><th>Prix</th><th>Qté</th><th>Total</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                ${panier.map(item => {
+                                    const p = getProduit(item.id);
+                                    return `
+                                        <tr>
+                                            <td><strong>${p.nom}</strong><br><small>${p.marque}</small></td>
+                                            <td>${formatPrix(p.prix)}</td>
+                                            <td><input class="qte-input" type="number" min="1" max="${st[p.id] ?? 1}" value="${item.qte}" onchange="modifierQtePanier('${p.id}', this.value); afficherPanier();"></td>
+                                            <td>${formatPrix(p.prix * item.qte)}</td>
+                                            <td><button class="btn btn-danger" onclick="retirerDuPanier('${p.id}'); afficherPanier();">Retirer</button></td>
+                                        </tr>
+                                    `;
+                                }).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="panel">
+                        <h3 style="margin-bottom:1rem;">Récapitulatif</h3>
+                        <p style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><span>Sous-total</span><strong>${formatPrix(totaux.sousTotal)}</strong></p>
+                        ${totaux.remise > 0 ? `<p style="display:flex;justify-content:space-between;color:var(--ok);margin-bottom:0.5rem;"><span>Code ${totaux.code}</span><strong>- ${formatPrix(totaux.remise)}</strong></p>` : ""}
+                        <hr style="border:none;border-top:1px solid var(--border);margin:0.8rem 0;">
+                        <p style="display:flex;justify-content:space-between;font-size:1.15rem;margin-bottom:1rem;"><strong>Total</strong><strong>${formatPrix(totaux.total)}</strong></p>
+
+                        <div style="display:flex;gap:0.5rem;margin-bottom:0.8rem;">
+                            <input type="text" id="coupon-input" placeholder="Code promo (ex: ATLAS10)" value="${totaux.code}" style="flex:1;padding:0.55rem;border:1px solid var(--border);border-radius:8px;">
+                            <button class="btn btn-outline" id="btn-coupon">OK</button>
+                        </div>
+                        <div id="coupon-msg"></div>
+
+                        <a href="paiement.html" class="btn btn-primary" style="width:100%;margin-top:1rem;">Passer au paiement</a>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("btn-coupon").onclick = () => {
+                const res = appliquerCoupon(document.getElementById("coupon-input").value);
+                afficherPanier();
+                if (!res.ok) {
+                    document.getElementById("coupon-msg").innerHTML = `<div class="msg msg-err">${res.message}</div>`;
+                }
+            };
+        }
+
+        afficherPanier();
+    </script>
+</body>
+</html>

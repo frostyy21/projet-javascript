@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Atlas Horlogerie</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login">
+    <header id="entete"></header>
+    <main class="wrap">
+        <div class="panier-grid" style="grid-template-columns:1fr 1fr;">
+            <form id="form-login" class="panel form-grid">
+                <h2>Se connecter</h2>
+                <div class="field"><label>Email</label><input type="email" required id="login-email"></div>
+                <div class="field"><label>Mot de passe</label><input type="password" required id="login-pass"></div>
+                <button class="btn btn-dark" type="submit">Connexion</button>
+                <div id="login-msg"></div>
+            </form>
+
+            <form id="form-register" class="panel form-grid">
+                <h2>Créer un compte</h2>
+                <div class="field"><label>Nom complet</label><input required id="reg-nom"></div>
+                <div class="field"><label>Email</label><input type="email" required id="reg-email"></div>
+                <div class="field"><label>Mot de passe</label><input type="password" required id="reg-pass"></div>
+                <button class="btn btn-primary" type="submit">S'inscrire</button>
+                <div id="reg-msg"></div>
+            </form>
+        </div>
+    </main>
+    <footer><div class="wrap">Atlas Horlogerie · Projet e-commerce</div></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("login");
+
+        document.getElementById("form-login").addEventListener("submit", e => {
+            e.preventDefault();
+            const res = loginUser(
+                document.getElementById("login-email").value,
+                document.getElementById("login-pass").value
+            );
+            if (res.ok) window.location.href = "index.html";
+            else document.getElementById("login-msg").innerHTML = `<div class="msg msg-err">${res.message}</div>`;
+        });
+
+        document.getElementById("form-register").addEventListener("submit", e => {
+            e.preventDefault();
+            const res = registerUser(
+                document.getElementById("reg-nom").value,
+                document.getElementById("reg-email").value,
+                document.getElementById("reg-pass").value
+            );
+            if (res.ok) window.location.href = "index.html";
+            else document.getElementById("reg-msg").innerHTML = `<div class="msg msg-err">${res.message}</div>`;
+        });
+    </script>
+</body>
+</html>

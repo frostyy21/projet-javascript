@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Suivi de colis & Commandes · Atlas Horlogerie</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="commandes">
+    <header id="entete"></header>
+    <main class="wrap">
+        <div class="section-head"><h2>Suivre un colis</h2></div>
+        <div class="panel">
+            <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
+                <input id="tracking-input" placeholder="Entrez votre numéro (ex: AT-123456)" style="flex:1;min-width:220px;padding:0.65rem;border:1px solid var(--border);border-radius:8px;">
+                <button class="btn btn-dark" id="btn-track">Rechercher</button>
+            </div>
+            <div id="track-result"></div>
+        </div>
+
+        <div class="section-head"><h2>Historique des commandes</h2></div>
+        <div id="liste-commandes"></div>
+    </main>
+    <footer><div class="wrap">Atlas Horlogerie · Projet e-commerce</div></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("commandes");
+        const ETAPES = ["Confirmée", "En préparation", "Expédiée", "Livrée"];
+
+        function renderCommandeCard(c) {
+            return `
+                <div class="panel">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                        <div><strong>${c.id}</strong> · ${c.date} · Suivi : <strong>${c.tracking}</strong></div>
+                        <strong>${formatPrix(c.total)}</strong>
+                    </div>
+                    <div class="tracker">
+                        ${ETAPES.map((e, i) => `<div class="step ${i <= c.statutIndex ? "done" : ""}">${e}</div>`).join("")}
+                    </div>
+                    <ul style="list-style:none;font-size:0.9rem;color:var(--muted);">
+                        ${c.items.map(it => `<li>${it.qte}× ${it.nom} (${formatPrix(it.prix)})</li>`).join("")}
+                    </ul>
+                </div>
+            `;
+        }
+
+        const toutes = getCommandes();
+        document.getElementById("liste-commandes").innerHTML = toutes.length
+            ? toutes.map(renderCommandeCard).join("")
+            : `<div class="panel">Aucune commande enregistrée pour le moment.</div>`;
+
+        document.getElementById("btn-track").onclick = () => {
+            const code = document.getElementById("tracking-input").value.trim().toUpperCase();
+            const found = getCommandes().find(c => c.tracking === code);
+            document.getElementById("track-result").innerHTML = found
+                ? `<div style="margin-top:1rem;">${renderCommandeCard(found)}</div>`
+                : `<div class="msg msg-err">Aucun colis trouvé pour le numéro ${code}.</div>`;
+        };
+    </script>
+</body>
+</html>

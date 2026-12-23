@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catalogue · Atlas Horlogerie</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="catalogue">
+    <header id="entete"></header>
+
+    <main class="wrap">
+        <div class="section-head">
+            <h2>Catalogue complet</h2>
+            <span id="compteur-resultats"></span>
+        </div>
+
+        <div class="filtres">
+            <div class="groupe" role="group" aria-label="Catégorie">
+                <span class="groupe-label">Genre</span>
+                <button class="chip" data-filtre="genre:tous" aria-pressed="true">Tous</button>
+                <button class="chip" data-filtre="genre:homme" aria-pressed="false">Homme</button>
+                <button class="chip" data-filtre="genre:femme" aria-pressed="false">Femme</button>
+            </div>
+
+            <div class="groupe" role="group" aria-label="Type de mouvement">
+                <span class="groupe-label">Mouvement</span>
+                <button class="chip" data-filtre="mouvement:tous" aria-pressed="true">Tous</button>
+                <button class="chip" data-filtre="mouvement:quartz" aria-pressed="false">Quartz</button>
+                <button class="chip" data-filtre="mouvement:automatique" aria-pressed="false">Automatique</button>
+                <button class="chip" data-filtre="mouvement:manuel" aria-pressed="false">Manuel</button>
+            </div>
+
+            <div class="groupe">
+                <span class="groupe-label">Marque</span>
+                <select id="filtre-marque" style="padding:0.42rem 0.7rem;border-radius:999px;border:1px solid var(--border);font:inherit;">
+                    <option value="toutes">Toutes les marques</option>
+                </select>
+            </div>
+
+            <div class="groupe">
+                <span class="groupe-label">Trier</span>
+                <select id="filtre-tri" style="padding:0.42rem 0.7rem;border-radius:999px;border:1px solid var(--border);font:inherit;">
+                    <option value="defaut">Par défaut</option>
+                    <option value="prix-asc">Prix croissant</option>
+                    <option value="prix-desc">Prix décroissant</option>
+                    <option value="nom-asc">Nom (A → Z)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grille" id="catalogue-grille"></div>
+    </main>
+
+    <footer>
+        <div class="wrap">Atlas Horlogerie · Projet e-commerce</div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("catalogue");
+
+        const params = new URLSearchParams(window.location.search);
+        const filtre = {
+            genre: "tous",
+            mouvement: "tous",
+            marque: params.get("marque") || "toutes",
+            tri: "defaut"
+        };
+
+        const selectMarque = document.getElementById("filtre-marque");
+        MARQUES.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m.nom;
+            opt.textContent = m.nom;
+            if (m.nom === filtre.marque) opt.selected = true;
+            selectMarque.appendChild(opt);
+        });
+
+        selectMarque.addEventListener("change", () => {
+            filtre.marque = selectMarque.value;
+            afficherCatalogue();
+        });
+
+        const selectTri = document.getElementById("filtre-tri");
+        selectTri.addEventListener("change", () => {
+            filtre.tri = selectTri.value;
+            afficherCatalogue();
+        });
+
+        document.querySelectorAll(".chip").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const [cle, val] = btn.dataset.filtre.split(":");
+                filtre[cle] = val;
+                document.querySelectorAll(`.chip[data-filtre^="${cle}:"]`).forEach(b => {
+                    b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+                });
+                afficherCatalogue();
+            });
+        });
+
+        function afficherCatalogue() {
+            const st = stocks();
+            const liste = PRODUITS_INITIAUX.filter(p => {
+                if (filtre.genre !== "tous" && p.genre !== filtre.genre) return false;
+                if (filtre.mouvement !== "tous" && p.mouvement !== filtre.mouvement) return false;
+                if (filtre.marque !== "toutes" && p.marque !== filtre.marque) return false;
+                return true;
+            });
+
+            if (filtre.tri === "prix-asc") {
+                liste.sort((a, b) => a.prix - b.prix);
+            } else if (filtre.tri === "prix-desc") {
+                liste.sort((a, b) => b.prix - a.prix);
+            } else if (filtre.tri === "nom-asc") {
+                liste.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+            }
+
+            document.getElementById("compteur-resultats").textContent = `${liste.length} modèle${liste.length > 1 ? "s" : ""}`;
+            document.getElementById("catalogue-grille").innerHTML = liste.map(p => {
+                const dispo = st[p.id] ?? 0;
+                return `
+                    <article class="carte">
+                        <a href="produit.html?id=${p.id}"><img src="${p.image}" alt="${p.nom}"></a>
+                        <div class="carte-body">
+                            <div class="carte-meta">${p.marque} · ${p.mouvement}</div>
+                            <h3><a href="produit.html?id=${p.id}">${p.nom}</a></h3>
+                            <div class="${dispo > 0 ? "stock-ok" : "stock-ko"}">${dispo > 0 ? `En stock (${dispo})` : "Rupture de stock"}</div>
+                            <div class="prix">${formatPrix(p.prix)}</div>
+                            <div class="carte-actions">
+                                <a href="produit.html?id=${p.id}" class="btn btn-outline">Détails</a>
+                                <button class="btn btn-dark" ${dispo === 0 ? "disabled" : ""} onclick="ajouterAuPanier('${p.id}')">Ajouter</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        chargerProduitsCSV().then(() => afficherCatalogue());
+    </script>
+</body>
+</html>

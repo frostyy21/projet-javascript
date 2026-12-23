@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paiement · Atlas Horlogerie</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="panier">
+    <header id="entete"></header>
+    <main class="wrap">
+        <div class="section-head"><h2>Finaliser la commande</h2></div>
+        <div id="paiement-zone"></div>
+    </main>
+    <footer><div class="wrap">Atlas Horlogerie · Projet e-commerce</div></footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("panier");
+        const zone = document.getElementById("paiement-zone");
+        const panier = getPanier();
+        const user = getCurrentUser();
+
+        if (panier.length === 0) {
+            zone.innerHTML = `<div class="panel">Votre panier est vide. <a href="catalogue.html" style="text-decoration:underline;">Retour au catalogue</a></div>`;
+        } else {
+            const totaux = calculerTotaux();
+            zone.innerHTML = `
+                <div class="panier-grid">
+                    <form id="form-paiement" class="panel form-grid">
+                        <h3>Adresse de livraison</h3>
+                        <div class="row-2">
+                            <div class="field"><label>Nom complet</label><input required id="nom" value="${user ? user.nom : ""}"></div>
+                            <div class="field"><label>Email</label><input required type="email" id="email" value="${user ? user.email : ""}"></div>
+                        </div>
+                        <div class="field"><label>Adresse</label><input required id="adresse" placeholder="Rue, numéro, appartement"></div>
+                        <div class="row-2">
+                            <div class="field"><label>Ville</label><input required id="ville" value="Rabat"></div>
+                            <div class="field"><label>Téléphone</label><input required id="tel" placeholder="06..."></div>
+                        </div>
+                        <h3 style="margin-top:0.8rem;">Paiement simulé par carte</h3>
+                        <div class="field"><label>Numéro de carte (factice)</label><input required placeholder="4111 2222 3333 4444" maxlength="19"></div>
+                        <div class="row-2">
+                            <div class="field"><label>Expiration</label><input required placeholder="MM/AA" maxlength="5"></div>
+                            <div class="field"><label>CVV</label><input required placeholder="123" maxlength="4"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Payer ${formatPrix(totaux.total)}</button>
+                    </form>
+
+                    <div class="panel">
+                        <h3>Votre commande</h3>
+                        <ul style="list-style:none;margin-top:1rem;display:grid;gap:0.6rem;">
+                            ${panier.map(i => {
+                                const p = getProduit(i.id);
+                                return `<li style="display:flex;justify-content:space-between;"><span>${i.qte}× ${p.nom}</span><strong>${formatPrix(p.prix * i.qte)}</strong></li>`;
+                            }).join("")}
+                        </ul>
+                        <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;">
+                        <p style="display:flex;justify-content:space-between;font-size:1.15rem;"><strong>Total à payer</strong><strong>${formatPrix(totaux.total)}</strong></p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("form-paiement").addEventListener("submit", e => {
+                e.preventDefault();
+                const cmd = creerCommande({
+                    nom: document.getElementById("nom").value,
+                    email: document.getElementById("email").value,
+                    adresse: document.getElementById("adresse").value,
+                    ville: document.getElementById("ville").value,
+                    tel: document.getElementById("tel").value
+                });
+                zone.innerHTML = `
+                    <div class="panel">
+                        <h2>Merci pour votre commande !</h2>
+                        <p style="margin:0.8rem 0;">Commande <strong>${cmd.id}</strong> confirmée.</p>
+                        <p>Numéro de suivi de colis : <strong style="color:var(--accent-dark);">${cmd.tracking}</strong></p>
+                        <a href="commandes.html" class="btn btn-primary" style="margin-top:1.2rem;">Suivre mon colis</a>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+id,nom,marque,genre,mouvement,prix,stock,image,description
+m1,Casio F-91W-1YER,Casio,homme,quartz,250,25,images/casio-f91w.jpg,Icône numérique ultra-légère avec alarme chronomètre et autonomie de 7 ans.
+m2,Casio Vintage A168WG-9EF,Casio,femme,quartz,650,18,images/casio-a168wg.jpg,Silhouette rétro dorée emblématique avec éclairage électroluminescent.
+m3,Swatch Twice Again SUOB705,Swatch,homme,quartz,950,14,images/swatch-twice-again.jpg,Cadran noir épuré avec double guichet jour-date et boîtier léger en biosourcé.
+m4,Swatch Gent Lady White,Swatch,femme,quartz,900,12,images/swatch-lady-white.jpg,Design suisse minimaliste blanc pur confortable au quotidien.
+m5,Casio G-Shock GA-2100-1A1,Casio,homme,quartz,1350,16,images/casio-ga2100.jpg,Boîtier octogonal Carbon Core Guard étanche 200 m et ultra-résistant.
+m6,Lip Himalaya Classic 35mm,Lip,femme,quartz,1950,9,images/lip-himalaya-35.jpg,Classique française élégante inspirée des modèles des années 50.
+m7,Lip Churchill T18,Lip,femme,quartz,2100,8,images/lip-churchill-t18.jpg,Boîtier rectangulaire Art déco à petite seconde et bracelet cuir.
+m8,Mondaine Classic 36mm,Mondaine,femme,quartz,2350,10,images/mondaine-classic.jpg,Cadran officiel des chemins de fer suisses avec trotteuse rouge iconique.
+m9,Citizen Eco-Drive Classic EW2290,Citizen,femme,quartz,2450,11,images/citizen-classic.jpg,Recharge solaire Eco-Drive sans changement de pile et finitions acier polies.
+m10,Orient Bambino Version 2,Orient,homme,automatique,2600,10,images/orient-bambino-v2.jpg,Montre habillée au verre minéral bombé et mouvement automatique manufacture.
+m11,Mondaine Evo2 Big Date 40mm,Mondaine,homme,quartz,2900,7,images/mondaine-evo2.jpg,Design suisse moderne à grande date et couronne ergonomique.
+m12,Seiko 5 Sports SRPD55,Seiko,homme,automatique,3100,12,images/seiko-5-srpd55.jpg,Plongeuse polyvalente étanche 100 m avec lunette unidirectionnelle.
+m13,Citizen Tsuyosa NJ0150,Citizen,homme,automatique,3400,9,images/citizen-tsuyosa.jpg,Style sportif chic à bracelet intégré et fond transparent.
+m14,Orient Helios Open Heart,Orient,femme,automatique,3600,7,images/orient-open-heart.jpg,Cadran ajouré laissant apparaître le balancier du mouvement automatique.
+m15,Tissot PRX Quartz 35mm,Tissot,femme,quartz,3900,10,images/tissot-prx-35.jpg,Design intégré des années 70 avec verre saphir inrayable.
+m16,Orient Sun and Moon Version 3,Orient,homme,automatique,4200,8,images/orient-sun-moon.jpg,Complication jour et nuit avec indicateur soleil-lune et chiffres romains.
+m17,Atlantic Seabase Quartz 40mm,Atlantic,homme,quartz,4400,6,images/atlantic-seabase.jpg,Classique suisse raffinée à verre saphir et index appliqués.
+m18,Seiko Presage Cocktail Time SRPB41,Seiko,homme,automatique,4800,8,images/seiko-presage-srpb41.jpg,Cadran bleu soleillé inspiré de la haute horlogerie japonaise.
+m19,Hamilton Boulton Quartz,Hamilton,femme,quartz,5400,6,images/hamilton-boulton.jpg,Boîtier rectangulaire élégant inspiré du style américain classique.
+m20,Hamilton Khaki Field Mechanical,Hamilton,homme,manuel,6200,7,images/hamilton-khaki-mech.jpg,Montre de terrain à remontage manuel avec 80 heures de réserve de marche.
+m21,Atlantic Worldmaster Original,Atlantic,homme,manuel,6900,5,images/atlantic-worldmaster.jpg,Réédition suisse historique à remontage manuel et cadran bombé.
+m22,Tissot Gentleman Powermatic 80,Tissot,homme,automatique,7800,6,images/tissot-gentleman.jpg,Boîtier acier 40 mm et mouvement automatique suisse de 80 h.
+m23,Lip Panoramic Automatique,Lip,homme,automatique,8200,4,images/lip-panoramic.jpg,Cadran épuré à fond ouvert avec calibre automatique de précision.
+m24,Hamilton Intra-Matic Chrono H,Hamilton,homme,manuel,19500,3,images/hamilton-intramatic.jpg,Chronographe panda à remontage manuel inspiré des années 60.
+m25,Tudor Black Bay 58,Tudor,homme,automatique,42000,3,images/tudor-bb58.jpg,Plongeuse de 39 mm certifiée chronomètre avec réserve de marche de 70 h.
+m26,Tudor Royal 28mm,Tudor,femme,automatique,34000,3,images/tudor-royal-28.jpg,Lunette cannelée signature et bracelet acier intégré à 5 maillons.
+m27,Rolex Datejust 36,Rolex,homme,automatique,98000,2,images/rolex-datejust-36.jpg,Icône intemporelle en acier Oystersteel avec loupe Cyclope sur la date.
+m28,Rolex Submariner Date 41,Rolex,homme,automatique,135000,2,images/rolex-submariner.jpg,Référence absolue des montres de plongée étanche à 300 m.
+m29,Rolex Lady-Datejust 28,Rolex,femme,automatique,105000,2,images/rolex-lady-datejust.jpg,Version féminine raffinée au boîtier 28 mm et mouvement perpétuel.
+m30,Audemars Piguet Royal Oak 15500ST,Audemars Piguet,homme,automatique,380000,1,images/ap-royal-oak.jpg,Chef-d'œuvre de haute horlogerie avec lunette octogonale et cadran Grande Tapisserie.

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Atlas Horlogerie · Montres homme et femme</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="accueil">
+    <header id="entete"></header>
+
+    <section class="hero-carousel" aria-label="Galerie principale">
+        <div id="slides-container"></div>
+        <div class="hero-overlay">
+            <h1>Atlas Horlogerie</h1>
+            <p id="hero-subtitle"></p>
+            <a href="catalogue.html" class="btn btn-primary">Découvrir le catalogue</a>
+        </div>
+        <button class="carousel-btn prev" id="btn-prev" aria-label="Image précédente">‹</button>
+        <button class="carousel-btn next" id="btn-next" aria-label="Image suivante">›</button>
+    </section>
+
+    <main class="wrap">
+               <div class="section-head">
+            <h2>Marques populaires</h2>
+        </div>
+        <div class="slider-wrap">
+            <button class="slider-btn prev" id="marques-prev" aria-label="Précédent">‹</button>
+            <div class="marques-grille" id="marques-grille"></div>
+            <button class="slider-btn next" id="marques-next" aria-label="Suivant">›</button>
+        </div>
+
+
+                <div class="section-head">
+            <h2>Sélection du moment</h2>
+            <div style="display:flex;gap:0.5rem;align-items:center;">
+                <button class="btn btn-outline" id="apercu-prev" style="padding:0.45rem 0.85rem;">‹</button>
+                <button class="btn btn-outline" id="apercu-next" style="padding:0.45rem 0.85rem;">›</button>
+                <a href="catalogue.html" class="btn btn-outline">Tout le catalogue →</a>
+            </div>
+        </div>
+
+        <div class="grille" id="apercu-grille"></div>
+    </main>
+
+    <footer>
+        <div class="wrap">Atlas Horlogerie · Projet e-commerce</div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/panier.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        afficherHeader("accueil");
+
+        // Carrousel
+        const slidesContainer = document.getElementById("slides-container");
+        const heroSubtitle = document.getElementById("hero-subtitle");
+        let indexSlide = 0;
+
+        slidesContainer.innerHTML = HERO_SLIDES.map((s, i) => `
+            <div class="slide ${i === 0 ? "active" : ""}">
+                <img src="${s.image}" alt="Montre Atlas Horlogerie">
+            </div>
+        `).join("");
+
+        const slides = document.querySelectorAll(".slide");
+        function afficherSlide(i) {
+            indexSlide = (i + slides.length) % slides.length;
+            slides.forEach((el, idx) => el.classList.toggle("active", idx === indexSlide));
+            heroSubtitle.textContent = HERO_SLIDES[indexSlide].texte;
+        }
+        afficherSlide(0);
+
+        document.getElementById("btn-prev").onclick = () => afficherSlide(indexSlide - 1);
+        document.getElementById("btn-next").onclick = () => afficherSlide(indexSlide + 1);
+        setInterval(() => afficherSlide(indexSlide + 1), 5000);
+
+               // Marques populaires (4 à la fois avec flèches)
+        let pageMarques = 0;
+        const marquesParPage = 4;
+
+        function afficherMarques() {
+            const debut = pageMarques * marquesParPage;
+            const tranche = MARQUES.slice(debut, debut + marquesParPage);
+
+            document.getElementById("marques-grille").innerHTML = tranche.map(m => `
+                <a class="marque-carte" href="catalogue.html?marque=${encodeURIComponent(m.nom)}">
+                    <img src="${m.image}" alt="${m.nom}">
+                    <span>${m.nom}</span>
+                </a>
+            `).join("");
+
+            const maxPageMarques = Math.ceil(MARQUES.length / marquesParPage) - 1;
+            document.getElementById("marques-prev").disabled = pageMarques === 0;
+            document.getElementById("marques-next").disabled = pageMarques >= maxPageMarques;
+        }
+
+        afficherMarques();
+        document.getElementById("marques-prev").onclick = () => {
+            if (pageMarques > 0) { pageMarques--; afficherMarques(); }
+        };
+        document.getElementById("marques-next").onclick = () => {
+            const maxPageMarques = Math.ceil(MARQUES.length / marquesParPage) - 1;
+            if (pageMarques < maxPageMarques) { pageMarques++; afficherMarques(); }
+        };
+
+            let pageApercu = 0;
+        const parPage = 4;
+
+        function afficherApercu() {
+            const st = stocks();
+            const debut = pageApercu * parPage;
+            const tranche = PRODUITS_INITIAUX.slice(debut, debut + parPage);
+
+            document.getElementById("apercu-grille").innerHTML = tranche.map(p => {
+                const dispo = st[p.id] ?? 0;
+                return `
+                    <article class="carte">
+                        <a href="produit.html?id=${p.id}"><img src="${p.image}" alt="${p.nom}"></a>
+                        <div class="carte-body">
+                            <div class="carte-meta">${p.marque} · ${p.mouvement}</div>
+                            <h3><a href="produit.html?id=${p.id}">${p.nom}</a></h3>
+                            <div class="${dispo > 0 ? "stock-ok" : "stock-ko"}">${dispo > 0 ? `En stock (${dispo})` : "Rupture de stock"}</div>
+                            <div class="prix">${formatPrix(p.prix)}</div>
+                            <div class="carte-actions">
+                                <a href="produit.html?id=${p.id}" class="btn btn-outline">Détails</a>
+                                <button class="btn btn-dark" ${dispo === 0 ? "disabled" : ""} onclick="ajouterAuPanier('${p.id}')">Ajouter</button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+
+            const maxPage = Math.ceil(PRODUITS_INITIAUX.length / parPage) - 1;
+            document.getElementById("apercu-prev").disabled = pageApercu === 0;
+            document.getElementById("apercu-next").disabled = pageApercu >= maxPage;
+        }
+
+        chargerProduitsCSV().then(() => {
+            afficherApercu();
+            document.getElementById("apercu-prev").onclick = () => {
+                if (pageApercu > 0) { pageApercu--; afficherApercu(); }
+            };
+            document.getElementById("apercu-next").onclick = () => {
+                const maxPage = Math.ceil(PRODUITS_INITIAUX.length / parPage) - 1;
+                if (pageApercu < maxPage) { pageApercu++; afficherApercu(); }
+            };
+        });
+
+    </script>
+</body>
+</html>
